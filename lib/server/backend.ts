@@ -1,6 +1,6 @@
 import "server-only";
 
-import { env } from "@/lib/server/env";
+import { getEnv } from "@/lib/server/env";
 import { getSession } from "@/lib/server/session";
 import { ApiError } from "@/types/api";
 
@@ -15,9 +15,9 @@ type BackendInit = Omit<RequestInit, "body"> & {
 
 /** Builds a URL that can only ever point at the configured backend origin. */
 export function backendUrl(path: string, search?: string) {
-  const url = new URL(`${API_PREFIX}/${path.replace(/^\/+/, "")}`, env.BACKEND_URL);
+  const url = new URL(`${API_PREFIX}/${path.replace(/^\/+/, "")}`, getEnv().BACKEND_URL);
   if (search) url.search = search;
-  if (url.origin !== new URL(env.BACKEND_URL).origin) {
+  if (url.origin !== new URL(getEnv().BACKEND_URL).origin) {
     throw new ApiError("Invalid backend path", 400);
   }
   return url;
@@ -27,7 +27,7 @@ export function backendUrl(path: string, search?: string) {
 export async function backendHeaders(auth = true) {
   const headers = new Headers({
     Accept: "application/json",
-    "x-api-key": env.BACKEND_API_KEY,
+    "x-api-key": getEnv().BACKEND_API_KEY,
   });
   if (auth) {
     const session = await getSession();
