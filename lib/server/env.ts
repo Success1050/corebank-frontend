@@ -39,5 +39,15 @@ export function getEnv(): ServerEnv {
 
 export const isProduction = process.env.NODE_ENV === "production";
 
-/** DEV ONLY: "true" lets any credentials sign in without the backend. Never honoured in production. */
-export const authMockEnabled = process.env.AUTH_MOCK === "true" && !isProduction;
+/**
+ * Demo deployments (e.g. a preview on Vercel with no backend yet).
+ * Set DEMO_MODE=true ONLY on a private demo project: anyone can sign in with any details.
+ * Remove it as soon as the real backend is connected.
+ */
+export const demoMode = process.env.DEMO_MODE === "true";
+
+/**
+ * Sign-in without the backend. Allowed in local development (AUTH_MOCK=true)
+ * or when a deployment explicitly opts in with DEMO_MODE=true.
+ */
+export const authMockEnabled = (process.env.AUTH_MOCK === "true" && !isProduction) || demoMode;

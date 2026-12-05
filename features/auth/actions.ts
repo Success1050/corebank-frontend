@@ -135,7 +135,7 @@ function toBackendLoginBody({ username, password }: LoginInput) {
 /** Only allow same-site relative redirects (prevents open redirects). */
 function safeNext(value: FormDataEntryValue | null) {
   const next = typeof value === "string" ? value : "";
-  return next.startsWith("/") && !next.startsWith("//") ? next : "/welcome";
+  return next.startsWith("/") && !next.startsWith("//") && next !== "/" ? next : "/welcome";
 }
 
 function toMessage(error: unknown) {
